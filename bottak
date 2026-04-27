@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой план питания — 1100 ккал</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #2d6a4f;
+    --green-light: #d8f3dc;
+    --green-mid: #74c69d;
+    --amber: #b5451b;
+    --amber-light: #fde8d8;
+    --cream: #faf7f2;
+    --dark: #1a1a1a;
+    --muted: #6b6560;
+    --border: #e8e2d9;
+    --white: #ffffff;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 3rem 1.5rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 20%, #40916c55 0%, transparent 60%);
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    position: relative;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    opacity: 0.8;
+    font-weight: 300;
+    position: relative;
+  }
+  .pill-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+    position: relative;
+  }
+  .pill {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* ── PLATE RULE ── */
+  .plate-section {
+    max-width: 760px;
+    margin: 2.5rem auto;
+    padding: 0 1.5rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--green);
+  }
+  .plate-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .plate-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem 1rem;
+    text-align: center;
+  }
+  .plate-icon { font-size: 2rem; margin-bottom: 0.4rem; }
+  .plate-pct { font-size: 1.8rem; font-weight: 700; }
+  .plate-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .plate-card.green .plate-pct { color: var(--green); }
+  .plate-card.amber .plate-pct { color: var(--amber); }
+  .plate-card.purple .plate-pct { color: #6952d8; }
+
+  /* ── NOTE BOX ── */
+  .note {
+    background: var(--green-light);
+    border-left: 3px solid var(--green);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--green);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+  .note strong { font-weight: 500; }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 8px 16px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    margin-bottom: -1px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-btn.active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── SCHEDULE TABLE ── */
+  .schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .schedule-table thead tr {
+    background: var(--green);
+    color: #fff;
+  }
+  .schedule-table th {
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 500;
+    font-size: 13px;
+  }
+  .schedule-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .schedule-table tbody tr:last-child td { border-bottom: none; }
+  .schedule-table tbody tr:nth-child(even) { background: #fafaf8; }
+  .schedule-table tbody tr:hover { background: var(--green-light); }
+  .meal-name { font-weight: 500; }
+  .meal-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kcal-badge {
+    display: inline-block;
+    background: var(--green-light);
+    color: var(--green);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .amber-badge {
+    background: var(--amber-light);
+    color: var(--amber);
+  }
+
+  /* ── RECIPES ── */
+  .recipe-grid { display: flex; flex-direction: column; gap: 1.5rem; }
+  .recipe-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .recipe-header {
+    background: var(--green);
+    color: #fff;
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .recipe-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .recipe-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .recipe-tag {
+    background: rgba(255,255,255,0.2);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 12px;
+  }
+  .recipe-body { padding: 1.25rem; }
+  .recipe-section-title {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+    margin-top: 1rem;
+  }
+  .recipe-section-title:first-child { margin-top: 0; }
+  .ing-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .ing-list li {
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .ing-list li:last-child { border-bottom: none; }
+  .ing-amount { color: var(--muted); font-size: 13px; }
+  .steps-list { list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 10px; }
+  .steps-list li {
+    counter-increment: step;
+    display: flex;
+    gap: 12px;
+    font-size: 14px;
+    align-items: flex-start;
+  }
+  .steps-list li::before {
+    content: counter(step);
+    min-width: 24px;
+    height: 24px;
+    background: var(--green);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .kcal-note {
+    margin-top: 1rem;
+    background: var(--green-light);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--green);
+  }
+
+  /* ── SHOPPING ── */
+  .shop-section { display: flex; flex-direction: column; gap: 1rem; }
+  .shop-block {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .shop-title {
+    padding: 10px 16px;
+    background: var(--green-light);
+    color: var(--green);
+    font-weight: 500;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .shop-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .shop-item:last-child { border-bottom: none; }
+  .shop-price { color: var(--muted); font-size: 13px; }
+  .total-bar {
+    background: var(--green);
+    color: #fff;
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 500;
+    font-size: 15px;
+    margin-top: 0.5rem;
+  }
+
+  /* ── TIPS ── */
+  .tips-list { display: flex; flex-direction: column; gap: 12px; }
+  .tip-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .tip-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .tip-title { font-weight: 500; margin-bottom: 4px; }
+  .tip-text { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 520px) {
+    .plate-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .schedule-table { font-size: 13px; }
+    .schedule-table th, .schedule-table td { padding: 9px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Мой план питания</h1>
+  <p>Бюджетная диета на месяц — правило правильной тарелки</p>
+  <div class="pill-row">
+    <span class="pill">~1100 ккал/день</span>
+    <span class="pill">Школа ~500 ккал</span>
+    <span class="pill">Дома ~600 ккал</span>
+    <span class="pill">+ протеин</span>
+  </div>
+</header>
+
+<div class="plate-section">
+  <h2 class="section-title">Правило тарелки</h2>
+  <div class="plate-grid">
+    <div class="plate-card green">
+      <div class="plate-icon">🥗</div>
+      <div class="plate-pct">½</div>
+      <div class="plate-label">Овощи и салат<br>(не считаем)</div>
+    </div>
+    <div class="plate-card amber">
+      <div class="plate-icon">🍚</div>
+      <div class="plate-pct">¼</div>
+      <div class="plate-label">Гарнир<br>(считаем!)</div>
+    </div>
+    <div class="plate-card purple">
+      <div class="plate-icon">🍗</div>
+      <div class="plate-pct">¼</div>
+      <div class="plate-label">Белок<br>(без масла)</div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="note">
+    🥤 <strong>Протеин:</strong> 1 порция сывороточного протеина (~25 г белка, ~110 ккал) утром с водой — заменяет завтрак или добавляется к нему. Остальное — дома.
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('plan', this)">📋 Меню на неделю</button>
+    <button class="tab-btn" onclick="switchTab('recipes', this)">🍳 Рецепты</button>
+    <button class="tab-btn" onclick="switchTab('shop', this)">🛒 Покупки</button>
+    <button class="tab-btn" onclick="switchTab('tips', this)">💡 Советы</button>
+  </div>
+
+  <!-- ── TAB: ПЛАН ── -->
+  <div id="tab-plan" class="tab-content active">
+    <p style="font-size:14px;color:var(--muted);margin-bottom:1rem;">
+      Два блюда чередуются каждую неделю — Блюдо А и Блюдо Б. Гарнир — строго взвешивать в сухом виде.
+    </p>
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>Приём</th>
+          <th>Блюдо А (нечётная неделя)</th>
+          <th>Блюдо Б (чётная неделя)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Завтрак</strong><br><span class="meal-note">дома</span></td>
+          <td>
+            <div class="meal-name">Протеин + яйцо вкрутую</div>
+            <div class="meal-note">1 шейкер протеина + 1 яйцо</div>
+            <div style="margin-top:6px"><span class="kcal-badge">~175 ккал</span></div>
+          </td>
+          <td>
+            <div class="meal-name">Протеин + овсянка</div>
+            <div class="meal-note">1 шейкер протеина + 30г овсянки на воде</div>
+            <div style="margin-top:6px"><span class="kcal-badge">~220 ккал</span></div>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Обед</strong><br><span class="meal-note">школа (~500 ккал)</span></td>
+          <td colspan="2" style="text-align:center;color:var(--muted);font-size:13px;">
+            Школьная еда — примерно 500 ккал, не считаем точно
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Ужин</strong><br><span class="meal-note">дома</span></td>
+          <td>
+            <div class="meal-name">Куриная грудка + гречка + салат</div>
+            <div class="meal-note">150г груди отварной + 60г гречки сухой + овощи без масла</div>
+            <div style="margin-top:6px"><span class="kcal-badge amber-badge">гречка ~210 ккал</span> <span class="kcal-badge">грудка ~165 ккал</span></div>
+          </td>
+          <td>
+            <div class="meal-name">Яйца варёные + рис + салат</div>
+            <div class="meal-note">3 яйца + 50г риса сухого + овощи без масла</div>
+            <div style="margin-top:6px"><span class="kcal-badge amber-badge">рис ~175 ккал</span> <span class="kcal-badge">яйца ~210 ккал</span></div>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Итого дома</strong></td>
+          <td>
+            <span class="kcal-badge">~550 ккал</span>
+            <div class="meal-note" style="margin-top:4px">+ школа ~500 = 1050–1100 ккал</div>
+          </td>
+          <td>
+            <span class="kcal-badge">~605 ккал</span>
+            <div class="meal-note" style="margin-top:4px">+ школа ~500 = 1100–1150 ккал</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:1.5rem; background:var(--white); border:1px solid var(--border); border-radius:14px; overflow:hidden;">
+      <div style="padding:10px 16px; background:var(--amber-light); color:var(--amber); font-weight:500; font-size:13px; text-transform:uppercase; letter-spacing:0.06em;">⚠️ Гарнир — главное правило</div>
+      <div style="padding:14px 16px; font-size:14px; display:flex; flex-direction:column; gap:8px;">
+        <div>🍚 <strong>Гречка:</strong> 60 г сухой → после варки ~180 г → <strong>~210 ккал</strong></div>
+        <div>🍚 <strong>Рис:</strong> 50 г сухого → после варки ~150 г → <strong>~175 ккал</strong></div>
+        <div style="color:var(--muted); font-size:13px;">Всегда взвешивай в сухом виде. Варёное весит в 2–3 раза больше — не ориентируйся на него.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: РЕЦЕПТЫ ── -->
+  <div id="tab-recipes" class="tab-content">
+    <div class="recipe-grid">
+
+      <!-- РЕЦЕПТ 1 -->
+      <div class="recipe-card">
+        <div class="recipe-header">
+          <h3>Куриная грудка варёная</h3>
+          <div class="recipe-meta">
+            <span class="recipe-tag">Белок</span>
+            <span class="recipe-tag">165 ккал / 150г</span>
+            <span class="recipe-tag">Без масла</span>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ингредиенты (1 порция)</div>
+          <ul class="ing-list">
+            <li><span>Куриная грудка (без кожи)</span><span class="ing-amount">150 г сырой</span></li>
+            <li><span>Вода</span><span class="ing-amount">~1 л</span></li>
+            <li><span>Соль</span><span class="ing-amount">щепотка</span></li>
+            <li><span>Лавровый лист</span><span class="ing-amount">1 шт (опц.)</span></li>
+            <li><span>Чёрный перец горошком</span><span class="ing-amount">3–4 шт (опц.)</span></li>
+          </ul>
+
+          <div class="recipe-section-title">Способ приготовления</div>
+          <ol class="steps-list">
+            <li>Положи грудку в кастрюлю, залей холодной водой, добавь соль и специи.</li>
+            <li>Доведи до кипения на сильном огне, сними пену шумовкой.</li>
+            <li>Убавь огонь до минимума, вари <strong>20–25 минут</strong> под крышкой.</li>
+            <li>Проверь готовность: проткни ножом — сок должен быть прозрачным.</li>
+            <li>Вынь, дай остыть 5 минут, нарежь или разорви на волокна.</li>
+          </ol>
+
+          <div class="kcal-note">
+            💡 <strong>Лайфхак:</strong> свари сразу 3–4 грудки (600 г) — хватит на всю неделю. Хранить в бульоне в холодильнике до 4 дней.
+          </div>
+        </div>
+      </div>
+
+      <!-- РЕЦЕПТ 2 -->
+      <div class="recipe-card">
+        <div class="recipe-header">
+          <h3>Гречка отварная</h3>
+          <div class="recipe-meta">
+            <span class="recipe-tag">Гарнир</span>
+            <span class="recipe-tag">210 ккал / 60г сух.</span>
+            <span class="recipe-tag">Взвешивать сухой!</span>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ингредиенты (1 порция)</div>
+          <ul class="ing-list">
+            <li><span>Гречневая крупа <em>(взвесить сухой)</em></span><span class="ing-amount">60 г</span></li>
+            <li><span>Вода</span><span class="ing-amount">150 мл (2.5× от крупы)</span></li>
+            <li><span>Соль</span><span class="ing-amount">щепотка</span></li>
+          </ul>
+
+          <div class="recipe-section-title">Способ приготовления</div>
+          <ol class="steps-list">
+            <li>Промой гречку в холодной воде 2–3 раза до прозрачной воды.</li>
+            <li>Залей водой в кастрюле, добавь соль, доведи до кипения.</li>
+            <li>Убавь огонь до минимума, накрой крышкой, вари <strong>15–18 минут</strong>.</li>
+            <li>Когда вода впиталась — выключи, дай постоять под крышкой 5 минут.</li>
+          </ol>
+
+          <div class="kcal-note">
+            ⚠️ <strong>Контроль калорий:</strong> 60 г сухой гречки = ~210 ккал. После варки это ~180 г — не добавляй масло, иначе +100 ккал минимум.
+          </div>
+        </div>
+      </div>
+
+      <!-- РЕЦЕПТ 3 -->
+      <div class="recipe-card">
+        <div class="recipe-header">
+          <h3>Яйца вкрутую</h3>
+          <div class="recipe-meta">
+            <span class="recipe-tag">Белок</span>
+            <span class="recipe-tag">~70 ккал / яйцо</span>
+            <span class="recipe-tag">Без масла</span>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ингредиенты (1 порция)</div>
+          <ul class="ing-list">
+            <li><span>Яйца</span><span class="ing-amount">3 шт (на ужин)</span></li>
+            <li><span>Вода</span><span class="ing-amount">покрыть яйца</span></li>
+          </ul>
+
+          <div class="recipe-section-title">Способ приготовления</div>
+          <ol class="steps-list">
+            <li>Положи яйца в кастрюлю, залей холодной водой так, чтобы покрыло на 2 см.</li>
+            <li>Доведи до кипения на среднем огне.</li>
+            <li>С момента закипания вари ровно <strong>10 минут</strong>.</li>
+            <li>Переложи в холодную воду на 5 минут — так легче чистить.</li>
+          </ol>
+
+          <div class="kcal-note">
+            💡 <strong>Лайфхак:</strong> свари сразу 7–10 яиц на неделю. В скорлупе хранятся в холодильнике до 7 дней.
+          </div>
+        </div>
+      </div>
+
+      <!-- РЕЦЕПТ 4 -->
+      <div class="recipe-card">
+        <div class="recipe-header">
+          <h3>Рис отварной</h3>
+          <div class="recipe-meta">
+            <span class="recipe-tag">Гарнир</span>
+            <span class="recipe-tag">175 ккал / 50г сух.</span>
+            <span class="recipe-tag">Взвешивать сухим!</span>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ингредиенты (1 порция)</div>
+          <ul class="ing-list">
+            <li><span>Рис длиннозёрный <em>(взвесить сухим)</em></span><span class="ing-amount">50 г</span></li>
+            <li><span>Вода</span><span class="ing-amount">125 мл (2.5× от риса)</span></li>
+            <li><span>Соль</span><span class="ing-amount">щепотка</span></li>
+          </ul>
+
+          <div class="recipe-section-title">Способ приготовления</div>
+          <ol class="steps-list">
+            <li>Промой рис холодной водой 3–4 раза, пока вода не станет прозрачной.</li>
+            <li>Залей водой, добавь соль, доведи до кипения.</li>
+            <li>Убавь огонь до минимума, накрой крышкой, вари <strong>15 минут</strong>.</li>
+            <li>Выключи огонь, не открывай крышку ещё 10 минут — рис дойдёт.</li>
+          </ol>
+
+          <div class="kcal-note">
+            ⚠️ <strong>Контроль калорий:</strong> 50 г сухого риса = ~175 ккал. Это примерно 150 г варёного. Без масла!
+          </div>
+        </div>
+      </div>
+
+      <!-- РЕЦЕПТ 5: САЛАТ -->
+      <div class="recipe-card">
+        <div class="recipe-header" style="background:#2d6a4f;">
+          <h3>Базовый салат без масла</h3>
+          <div class="recipe-meta">
+            <span class="recipe-tag">½ тарелки</span>
+            <span class="recipe-tag">~30–50 ккал</span>
+            <span class="recipe-tag">Не считаем</span>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Основа — выбери любые овощи</div>
+          <ul class="ing-list">
+            <li><span>Капуста белокочанная (нашинковать)</span><span class="ing-amount">100–150 г</span></li>
+            <li><span>Огурец свежий</span><span class="ing-amount">1 шт</span></li>
+            <li><span>Помидор</span><span class="ing-amount">1 шт</span></li>
+            <li><span>Болгарский перец</span><span class="ing-amount">½ шт</span></li>
+            <li><span>Зелень (петрушка, укроп)</span><span class="ing-amount">горсть</span></li>
+          </ul>
+
+          <div class="recipe-section-title">Заправка (без масла)</div>
+          <ul class="ing-list">
+            <li><span>Лимонный сок</span><span class="ing-amount">1–2 ст.л.</span></li>
+            <li><span>Соль, перец</span><span class="ing-amount">по вкусу</span></li>
+            <li><span>Чеснок (опц.)</span><span class="ing-amount">1 зубчик</span></li>
+          </ul>
+
+          <div class="recipe-section-title">Способ приготовления</div>
+          <ol class="steps-list">
+            <li>Нарежь все овощи произвольно или соломкой.</li>
+            <li>Капусту можно немного помять руками с щепоткой соли.</li>
+            <li>Полей лимонным соком, посоли, перемешай. Готово!</li>
+          </ol>
+
+          <div class="kcal-note" style="background:#d8f3dc; color:#2d6a4f;">
+            ✅ Салат занимает половину тарелки и даёт насыщение — именно это позволяет удерживать дефицит. Ешь его первым!
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── TAB: ПОКУПКИ ── -->
+  <div id="tab-shop" class="tab-content">
+    <p style="font-size:14px;color:var(--muted);margin-bottom:1rem;">Список на 1 неделю. Всё доступно в любом супермаркете или на рынке.</p>
+    <div class="shop-section">
+
+      <div class="shop-block">
+        <div class="shop-title">🍗 Белок</div>
+        <div class="shop-item"><span>Куриная грудка (без кости)</span><span class="shop-price">~600 г / ~150 ₽</span></div>
+        <div class="shop-item"><span>Яйца куриные</span><span class="shop-price">10 шт / ~90 ₽</span></div>
+      </div>
+
+      <div class="shop-block">
+        <div class="shop-title">🍚 Гарнир</div>
+        <div class="shop-item"><span>Гречневая крупа</span><span class="shop-price">500 г пачка / ~80 ₽</span></div>
+        <div class="shop-item"><span>Рис длиннозёрный</span><span class="shop-price">500 г пачка / ~70 ₽</span></div>
+      </div>
+
+      <div class="shop-block">
+        <div class="shop-title">🥗 Овощи (свежие)</div>
+        <div class="shop-item"><span>Капуста белокочанная</span><span class="shop-price">½ кочана / ~30 ₽</span></div>
+        <div class="shop-item"><span>Огурцы</span><span class="shop-price">5–6 шт / ~60 ₽</span></div>
+        <div class="shop-item"><span>Помидоры</span><span class="shop-price">4–5 шт / ~80 ₽</span></div>
+        <div class="shop-item"><span>Болгарский перец</span><span class="shop-price">2 шт / ~50 ₽</span></div>
+        <div class="shop-item"><span>Лимон</span><span class="shop-price">1 шт / ~25 ₽</span></div>
+        <div class="shop-item"><span>Зелень (петрушка/укроп)</span><span class="shop-price">1 пучок / ~25 ₽</span></div>
+      </div>
+
+      <div class="shop-block">
+        <div class="shop-title">🥤 Завтрак</div>
+        <div class="shop-item"><span>Протеин сывороточный</span><span class="shop-price">~1 кг хватит на месяц / ~1500–2000 ₽</span></div>
+        <div class="shop-item"><span>Овсяные хлопья (долгая варка)</span><span class="shop-price">500 г / ~60 ₽</span></div>
+      </div>
+
+      <div class="shop-block">
+        <div class="shop-title">🧂 Специи и основа</div>
+        <div class="shop-item"><span>Соль</span><span class="shop-price">есть дома</span></div>
+        <div class="shop-item"><span>Чёрный перец молотый</span><span class="shop-price">~30 ₽</span></div>
+        <div class="shop-item"><span>Лавровый лист</span><span class="shop-price">~20 ₽</span></div>
+        <div class="shop-item"><span>Чеснок</span><span class="shop-price">1 головка / ~20 ₽</span></div>
+      </div>
+
+      <div class="total-bar">
+        <span>Итого в неделю (без протеина)</span>
+        <span>~600–700 ₽</span>
+      </div>
+      <div class="total-bar" style="margin-top:8px; background:#40916c;">
+        <span>В месяц (без протеина)</span>
+        <span>~2500–3000 ₽</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: СОВЕТЫ ── -->
+  <div id="tab-tips" class="tab-content">
+    <div class="tips-list">
+      <div class="tip-card">
+        <div class="tip-icon">⚖️</div>
+        <div>
+          <div class="tip-title">Взвешивай гарнир только сухим</div>
+          <div class="tip-text">Варёные крупы весят в 2–3 раза больше сухих. Если взвесить варёную — съешь в 2–3 раза меньше положенного или больше. Взвешивай до варки.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🍽️</div>
+        <div>
+          <div class="tip-title">Сначала ешь салат</div>
+          <div class="tip-text">Начни с ½ тарелки овощей — это заполнит желудок и снизит аппетит к калорийным частям. Это ключевой принцип правильной тарелки.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🧊</div>
+        <div>
+          <div class="tip-title">Готовь на всю неделю за раз</div>
+          <div class="tip-text">В воскресенье свари 3–4 грудки и 7–10 яиц. Гречку и рис вари по 2–3 порции за раз. В холодильнике хранится 3–4 дня. Так уйдёт 30 минут раз в неделю.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🚫</div>
+        <div>
+          <div class="tip-title">Масло — главный враг дефицита</div>
+          <div class="tip-text">1 столовая ложка масла = 120 ккал. На сковороде незаметно уходит 2–3 ложки. Вари, не жарь. Если хочется вкуса — лимонный сок, специи, чеснок: они почти без калорий.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🏫</div>
+        <div>
+          <div class="tip-title">Школьная еда — 500 ккал навскидку</div>
+          <div class="tip-text">Не паникуй из-за школьного обеда — бери стандартную порцию без добавки и без сладкого. Хлеб можно не есть. Этого достаточно.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">💧</div>
+        <div>
+          <div class="tip-title">Пей воду, особенно перед едой</div>
+          <div class="tip-text">Стакан воды за 15 минут до еды снижает аппетит. Часто голод — это жажда. Норма: 1.5–2 литра в день.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Сделано для личного пользования · Не является медицинской рекомендацией
+</footer>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+</script>
+</body>
+</html>
